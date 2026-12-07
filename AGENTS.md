@@ -7,3 +7,4 @@ tools read this as a list and should open the files themselves.
 @.agents/documentation.md — what belongs in README.md, and in a comment
 @.agents/dev-server.md — ports, and the files the container writes
 @.agents/jekyll.md — what the build publishes and what it must not
+@.agents/posts.md — how a post is written, and what the owner cuts from a draft
