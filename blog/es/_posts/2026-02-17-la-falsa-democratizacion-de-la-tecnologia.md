@@ -101,8 +101,9 @@ La IA permite a los que tienen el background incrementar su productividad, proba
 
 ### Relacionados / referencias
 
-- Spolsky, J. (2002). *The Law of Leaky Abstractions*: define que todas las abstracciones no triviales, en algún momento, fallan ("gotean"), y si el ingeniero no conoce lo que hay debajo, no podrá arreglarlo.
-- Perry, N., et al. (2022). *Do Users Write More Insecure Code with AI Assistants?*: este estudio de Stanford demostró que los programadores que usan asistentes de IA tienden a escribir código menos seguro y, lo que es peor, confían más en que su código es seguro en comparación con los que no usan IA.
-- Feldman, S., et al. (2023). *The Impact of AI Code Generation on Software Maintainability*: analiza cómo la facilidad de generar código aumenta el volumen de la base de código sin aumentar la cohesión, lo que incrementa la carga cognitiva a largo plazo.
+- Spolsky, J. (2002). [*The Law of Leaky Abstractions*](https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/): define que todas las abstracciones no triviales, en algún momento, fallan ("gotean"), y si el ingeniero no conoce lo que hay debajo, no podrá arreglarlo.
+- Perry, N., et al. (2022). [*Do Users Write More Insecure Code with AI Assistants?*](https://arxiv.org/abs/2211.03622): este estudio de Stanford demostró que los programadores que usan asistentes de IA tienden a escribir código menos seguro y, lo que es peor, confían más en que su código es seguro en comparación con los que no usan IA.
+- GitClear (2025). *AI Copilot Code Quality* ([resumen en DevClass](https://www.devclass.com/ai-ml/2025/02/20/ai-is-eroding-code-quality-states-new-in-depth-report/1626250)): en 211 millones de líneas analizadas, sube el código duplicado y baja la refactorización.
+- Borg, M., et al. (2025). [*Echoes of AI*](https://arxiv.org/abs/2507.00788): el contrapunto, un experimento controlado con 151 participantes que no encontró diferencias significativas al evolucionar código hecho con IA.
 
 Construyamos con fundamento &#128295;
