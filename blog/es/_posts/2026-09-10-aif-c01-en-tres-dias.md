@@ -86,7 +86,7 @@ Lo que no usé: videos, laboratorios, dumps de preguntas reales.
 - **Miércoles**: CloudCertPrep, Tutorials Dojo, el segundo simulador. Con los fallos de los tres, una pestaña de «último repaso»: horario, técnica de respuesta, una tabla «si dice → es → no es» hecha solo con lo fallado, y las dimensiones de IA responsable por palabra clave. A las nueve de la noche, me puse a jugar Battle for Wesnoth para cambiar de tema.
 - **Jueves**: por la mañana toqué sax un rato para relajarme, 30 minutos antes check-in. Examen a las 11:45.
 
-Unas diez horas útiles en total. El examen no es tan fácil, no hay que confiarse. Mi contexto es de 18 años en la industria, 1 año trabajando todos los días con la IA, leyendo sobre el tema de manera casual. Sus resultados podrían variar.
+Unas diez horas útiles en total. El examen no es tan fácil, no hay que confiarse. Mi contexto es de más de 15 años en la industria, 1 año trabajando todos los días con la IA, leyendo sobre el tema de manera casual. Sus resultados podrían variar.
 
 ### Referencias
 
