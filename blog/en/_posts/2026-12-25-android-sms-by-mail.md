@@ -3,6 +3,7 @@ layout: post
 title: "android-sms-by-mail, forward sms"
 tags: [android, tools]
 description: "Some apps charge up to $19.95 a month to forward SMS to email, which is a broadcast receiver and one SMTP conversation. The code, what it takes to make it reliable, and a free app that does it..."
+image: /assets/img/android-sms-by-mail-card.png
 related:
   - /blog/en/2026/12/06/android-adb-lazarus.html
   - /blog/en/2026/10/27/cmdfound.html
