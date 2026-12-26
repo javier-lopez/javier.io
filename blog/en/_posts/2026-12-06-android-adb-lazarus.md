@@ -2,7 +2,7 @@
 layout: post
 title: "android-adb-lazarus, wireless adb that comes back by itself"
 tags: [android, networking, tools]
-description: "Android switches wireless debugging off at every reboot and every wifi change, and brings it back on a random port and sometimes a new address. adb-lazarus is a 24 KB app that switches it back on, and a watcher that finds the phone again..."
+description: "Android switches wireless debugging off at every reboot and every wifi change, and brings it back on a random port and sometimes a new address. adb-lazarus is a 41 KB app that switches it back on, and a watcher that finds the phone again..."
 related:
   - /blog/en/2026/10/27/cmdfound.html
   - /blog/en/2026/10/27/code-freeze.html
@@ -66,9 +66,9 @@ it came back on.
 There are two builds in the
 [latest release](https://github.com/nebulosa/android-adb-lazarus/releases/latest):
 
-- `adb-lazarus-core.apk`, 24 KB, for a phone on your own network. It has no
+- `adb-lazarus-core.apk`, 41 KB, for a phone on your own network. It has no
   `INTERNET` permission.
-- `adb-lazarus-full.apk`, 124 KB, the same plus remote access, for a phone
+- `adb-lazarus-full.apk`, 142 KB, the same plus remote access, for a phone
   somewhere else.
 
 Either installs over the other and keeps its settings. Both write two system
@@ -231,8 +231,8 @@ Desde hace más o menos un mes mis agentes manejan un teléfono por adb inalámb
 
 Hay dos versiones en la [última release](https://github.com/nebulosa/android-adb-lazarus/releases/latest):
 
-- `adb-lazarus-core.apk`, 24 KB, para un teléfono en tu propia red. No tiene el permiso `INTERNET`.
-- `adb-lazarus-full.apk`, 124 KB, lo mismo más el acceso remoto, para un teléfono en otro lugar.
+- `adb-lazarus-core.apk`, 41 KB, para un teléfono en tu propia red. No tiene el permiso `INTERNET`.
+- `adb-lazarus-full.apk`, 142 KB, lo mismo más el acceso remoto, para un teléfono en otro lugar.
 
 Cualquiera se instala sobre la otra y conserva los ajustes. Las dos vuelven a poner en 1 dos ajustes del sistema cuando los encuentran apagados:
 
