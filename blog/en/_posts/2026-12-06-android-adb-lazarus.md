@@ -2,7 +2,7 @@
 layout: post
 title: "android-adb-lazarus, wireless adb that comes back by itself"
 tags: [android, networking, tools]
-description: "Android switches wireless debugging off at every reboot and every wifi change, and brings it back on a random port and sometimes a new address. adb-lazarus is a 17 KB app that switches it back on, and a watcher that finds the phone again..."
+description: "Android switches wireless debugging off at every reboot and every wifi change, and brings it back on a random port and sometimes a new address. adb-lazarus is a 24 KB app that switches it back on, and a watcher that finds the phone again..."
 related:
   - /blog/en/2026/10/27/cmdfound.html
   - /blog/en/2026/10/27/code-freeze.html
@@ -21,7 +21,7 @@ the link died and I had to walk to the phone, switch wireless debugging back
 on, and type the new address and port into the chat. Same thing after every
 system update that rebooted it at night. At some point it stopped being funny.
 
-[android-adb-lazarus](https://github.com/javier-lopez/android-adb-lazarus) is
+[android-adb-lazarus](https://github.com/nebulosa/android-adb-lazarus) is
 an apk that switches debugging back on from the phone itself, and a small
 script on the computer that finds the phone again, whatever address and port
 it came back on.
@@ -45,7 +45,7 @@ it came back on.
                3 port sweep, only on hosts that may be the phone
                   │ connected, and the serial number matches
                   ▼
-               re-arms port 5555, writes "ip:port" to a state file
+               opens port 5555 if shut, writes "ip:port" to a state file
 
 ### What did not work
 
@@ -63,8 +63,16 @@ it came back on.
 
 ### The phone
 
-The app is about 17 KB and has no dependencies. It writes two system settings
-back to 1 whenever it finds them off:
+There are two builds in the
+[latest release](https://github.com/nebulosa/android-adb-lazarus/releases/latest):
+
+- `adb-lazarus-core.apk`, 24 KB, for a phone on your own network. It has no
+  `INTERNET` permission.
+- `adb-lazarus-full.apk`, 124 KB, the same plus remote access, for a phone
+  somewhere else.
+
+Either installs over the other and keeps its settings. Both write two system
+settings back to 1 whenever they find them off:
 
     Settings.Global.putInt(r, "adb_enabled", 1);
     Settings.Global.putInt(r, "adb_wifi_enabled", 1);
@@ -75,10 +83,16 @@ off Android stops the adb daemon and the fixed port goes with it.
 That needs `WRITE_SECURE_SETTINGS`, a permission no app can ask for on screen,
 but that adb can grant once:
 
-    $ adb install build/adb-lazarus.apk
-    $ adb shell pm grant io.github.javier_lopez.adblazarus android.permission.WRITE_SECURE_SETTINGS
-    $ adb shell pm grant io.github.javier_lopez.adblazarus android.permission.POST_NOTIFICATIONS
-    $ adb shell dumpsys deviceidle whitelist +io.github.javier_lopez.adblazarus
+    $ adb install adb-lazarus-core.apk
+    $ adb shell pm grant io.nebulosa.adblazarus android.permission.WRITE_SECURE_SETTINGS
+    $ adb shell pm grant io.nebulosa.adblazarus android.permission.POST_NOTIFICATIONS
+    $ adb shell dumpsys deviceidle whitelist +io.nebulosa.adblazarus
+    $ adb shell cmd appops set io.nebulosa.adblazarus AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore
+    $ adb shell cmd appops set io.nebulosa.adblazarus SYSTEM_ALERT_WINDOW allow
+
+Then open it once, because Android delivers no boot broadcast to an app that
+was never opened, and exempt it from the vendor's battery manager if the phone
+has one.
 
 Most of the work went into getting the app to run at all, because the vendor's
 battery manager holds background work back. The first version had only
@@ -89,16 +103,23 @@ app keeps all four:
 
 - A boot receiver.
 - An exact alarm every 5 minutes, that also restarts the service.
-- A foreground service, told by the system when wifi connects.
+- A foreground service, told by the system when wifi connects or when one of
+  the two settings changes.
 - Two persisted jobs, as a safety net.
+
+All of them run before the first unlock, so nobody has to type the PIN after a
+reboot at night.
+
+MediaTek's DuraSpeed goes further: it stops idle apps and then refuses to start
+their services and jobs. There the app relies on the alarm, which is let
+through, and if 12 minutes go by without any trigger, on a second alarm that
+opens an empty screen for an instant. `SYSTEM_ALERT_WINDOW` is only for that
+screen.
 
 It builds with the SDK's own tools, no Gradle:
 
     $ cd app
-    $ docker run --rm -v "$PWD":/app -w /app ghcr.io/cirruslabs/android-sdk:35 sh build.sh
-
-Then open it once (Android delivers no boot broadcast to an app that was never
-opened) and exempt it from the vendor's battery manager.
+    $ docker run --rm -v "$PWD/..":/repo -w /repo/app ghcr.io/cirruslabs/android-sdk:35 sh build.sh core
 
 ### The computer
 
@@ -108,7 +129,7 @@ The watcher only searches while the link is down, cheapest attempt first:
 2. One knock on port 5555 at each of the 254 addresses of the LAN, about 3
    seconds. `adb tcpip 5555` survives a wifi change, but not a reboot.
 3. A sweep of ports 30000-49999, for the random port. After connecting it runs
-   `adb tcpip 5555` again.
+   `adb tcpip 5555` again if that port was shut.
 
 The sweep is slow, and it should only hit the phone: other devices on the LAN
 may have adb open too (a television shows an authorization dialog every time
@@ -124,14 +145,24 @@ And whatever drives the phone reads the address from the state file:
 
     $ adb -s "$(cat ~/.cache/adb-lazarus/address)" shell getprop ro.product.model
 
+### Remote access
+
+The full build reaches a phone on another wifi without a VPN and without
+opening a port on its router. It keeps an outgoing SSH session to a machine of
+yours that is always on, and your computer reaches adb through it. adb's own
+pairing and encryption go from end to end. If the session is cut the app keeps
+trying, and holds the phone awake for the first retries.
+
+It is off until you switch it on, and
+[the steps](https://github.com/nebulosa/android-adb-lazarus#remote-access) are
+in the repo.
+
 ### Measured
 
 On one phone (Honor JDY-LX3, Android 16, MagicOS 10), with the watcher on WSL2
 and adb in a docker container, and with the app built before it got its public
 name:
 
-- Wireless debugging switched off by hand: back on after 4 min 42 s, the
-  5 minute alarm.
 - Reboot: both switches written 3 min 28 s after the reboot command, as soon as
   the phone was up.
 - Phone at an address the watcher did not know, port 5555 open: link back in
@@ -145,20 +176,18 @@ This is for a development phone on a network you trust. Wireless debugging
 stays on and port 5555 stays open to the LAN; adb still asks for a paired key,
 so the phone is as safe as the computers holding that key and the network they
 share. `WRITE_SECURE_SETTINGS` lets an app change any protected setting; this
-one writes those two.
+one writes those two and, with remote access on, the expiry of the pairings.
 
-### Limits
+### Requirements
 
 - Android 14 or newer, and the wifi network accepted once for wireless
   debugging ("Always allow on this network"). On a new network somebody still
   has to tap that dialog.
 - Android revokes adb authorizations after 7 days unless the developer option
-  "Disable adb authorization timeout" is set. If the pairing is lost anyway,
-  somebody has to pair again with the 6 digit code.
-- The watcher searches its own /24 and the /24 of the phone's last address. A
-  phone on another router or on mobile data cannot be reached.
-- Tested on a single phone, on MagicOS. Other vendors probably need different
-  battery exemptions.
+  "Disable adb authorization timeout" is set; with remote access on, the app
+  sets it. If the pairing is lost anyway, somebody has to pair again with the 6
+  digit code.
+- The computer on the same /24 as the phone, for the watcher.
 
 That's it, happy hacking! &#128522;
 
@@ -168,7 +197,7 @@ That's it, happy hacking! &#128522;
 
 Desde hace más o menos un mes mis agentes manejan un teléfono por adb inalámbrico, todos los días y con horario, con adb en un contenedor de docker sobre WSL2. Cada pocos días el enlace se moría y me tocaba ir al teléfono, encender otra vez la depuración inalámbrica y escribir en el chat la dirección y el puerto nuevos. Lo mismo después de cada actualización del sistema que lo reiniciaba de noche. En algún momento dejó de ser gracioso.
 
-[android-adb-lazarus](https://github.com/javier-lopez/android-adb-lazarus) es un apk que vuelve a encender la depuración desde el propio teléfono, y un script pequeño en la computadora que lo vuelve a encontrar, en la dirección y el puerto con los que haya vuelto.
+[android-adb-lazarus](https://github.com/nebulosa/android-adb-lazarus) es un apk que vuelve a encender la depuración desde el propio teléfono, y un script pequeño en la computadora que lo vuelve a encontrar, en la dirección y el puerto con los que haya vuelto.
 
      reinicio ────────► Android apaga: depuración USB + inalámbrica
      wifi reconecta ──► Android apaga:                  inalámbrica
@@ -189,7 +218,7 @@ Desde hace más o menos un mes mis agentes manejan un teléfono por adb inalámb
                3 barrido de puertos, solo en equipos que pueden ser el teléfono
                   │ conectó, y el número de serie coincide
                   ▼
-               rearma el puerto 5555, escribe "ip:puerto" en un archivo
+               abre el puerto 5555 si está cerrado, escribe "ip:puerto" en un archivo
 
 ### Lo que no funcionó
 
@@ -200,7 +229,12 @@ Desde hace más o menos un mes mis agentes manejan un teléfono por adb inalámb
 
 ### El teléfono
 
-La app pesa unos 17 KB y no tiene dependencias. Vuelve a poner en 1 dos ajustes del sistema cuando los encuentra apagados:
+Hay dos versiones en la [última release](https://github.com/nebulosa/android-adb-lazarus/releases/latest):
+
+- `adb-lazarus-core.apk`, 24 KB, para un teléfono en tu propia red. No tiene el permiso `INTERNET`.
+- `adb-lazarus-full.apk`, 124 KB, lo mismo más el acceso remoto, para un teléfono en otro lugar.
+
+Cualquiera se instala sobre la otra y conserva los ajustes. Las dos vuelven a poner en 1 dos ajustes del sistema cuando los encuentran apagados:
 
     Settings.Global.putInt(r, "adb_enabled", 1);
     Settings.Global.putInt(r, "adb_wifi_enabled", 1);
@@ -209,24 +243,30 @@ La depuración por USB tiene que quedar encendida aunque no haya cable, porque c
 
 Para eso hace falta `WRITE_SECURE_SETTINGS`, un permiso que ninguna app puede pedir en pantalla, pero que adb puede conceder una vez:
 
-    $ adb install build/adb-lazarus.apk
-    $ adb shell pm grant io.github.javier_lopez.adblazarus android.permission.WRITE_SECURE_SETTINGS
-    $ adb shell pm grant io.github.javier_lopez.adblazarus android.permission.POST_NOTIFICATIONS
-    $ adb shell dumpsys deviceidle whitelist +io.github.javier_lopez.adblazarus
+    $ adb install adb-lazarus-core.apk
+    $ adb shell pm grant io.nebulosa.adblazarus android.permission.WRITE_SECURE_SETTINGS
+    $ adb shell pm grant io.nebulosa.adblazarus android.permission.POST_NOTIFICATIONS
+    $ adb shell dumpsys deviceidle whitelist +io.nebulosa.adblazarus
+    $ adb shell cmd appops set io.nebulosa.adblazarus AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore
+    $ adb shell cmd appops set io.nebulosa.adblazarus SYSTEM_ALERT_WINDOW allow
+
+Después hay que abrirla una vez, porque Android no entrega el aviso de arranque a una app que nunca se abrió, y exentarla del administrador de batería del fabricante si el teléfono tiene uno.
 
 Casi todo el trabajo se fue en lograr que la app corriera, porque el administrador de batería del fabricante frena lo que va en segundo plano. La primera versión tenía solo jobs programados, y a los 7 min 30 s con la depuración apagada no había pasado nada: MagicOS suelta los jobs en tandas cada 25 minutos más o menos. También congeló el tic de 2 minutos de un servicio en primer plano. Una alarma exacta sí disparó a tiempo. La app conserva los cuatro:
 
 - Un receptor de arranque.
 - Una alarma exacta cada 5 minutos, que además reinicia el servicio.
-- Un servicio en primer plano, al que el sistema avisa cuando el wifi conecta.
+- Un servicio en primer plano, al que el sistema avisa cuando el wifi conecta o cuando cambia uno de los dos ajustes.
 - Dos jobs persistentes, como red de seguridad.
+
+Todos corren antes del primer desbloqueo, así que nadie tiene que escribir el PIN después de un reinicio nocturno.
+
+DuraSpeed, de MediaTek, va más lejos: detiene las apps inactivas y luego se niega a arrancar sus servicios y jobs. Ahí la app depende de la alarma, que sí pasa, y si transcurren 12 minutos sin ningún disparador, de una segunda alarma que abre por un instante una pantalla vacía. `SYSTEM_ALERT_WINDOW` es solo para esa pantalla.
 
 Se compila con las herramientas del propio SDK, sin Gradle:
 
     $ cd app
-    $ docker run --rm -v "$PWD":/app -w /app ghcr.io/cirruslabs/android-sdk:35 sh build.sh
-
-Después hay que abrirla una vez (Android no entrega el aviso de arranque a una app que nunca se abrió) y exentarla del administrador de batería del fabricante.
+    $ docker run --rm -v "$PWD/..":/repo -w /repo/app ghcr.io/cirruslabs/android-sdk:35 sh build.sh core
 
 ### La computadora
 
@@ -234,7 +274,7 @@ El script solo busca mientras no hay enlace, empezando por lo más barato:
 
 1. La última dirección que funcionó, en su último puerto y en el 5555.
 2. Un toque al puerto 5555 en cada una de las 254 direcciones de la red, unos 3 segundos. `adb tcpip 5555` sobrevive a un cambio de wifi, pero no a un reinicio.
-3. Un barrido de los puertos 30000-49999, por el puerto aleatorio. Al conectar vuelve a ejecutar `adb tcpip 5555`.
+3. Un barrido de los puertos 30000-49999, por el puerto aleatorio. Al conectar vuelve a ejecutar `adb tcpip 5555` si ese puerto estaba cerrado.
 
 El barrido es lento y solo debería tocar al teléfono: otros equipos de la red también pueden tener adb abierto (una televisión muestra un diálogo de autorización cada vez que algo se le conecta). Por eso el script identifica al teléfono por su número de serie, y recuerda las MAC que ha tenido (Android usa una por cada red wifi) y las de los demás equipos, a los que no vuelve a intentar.
 
@@ -246,24 +286,28 @@ Y lo que sea que maneje el teléfono lee la dirección del archivo de estado:
 
     $ adb -s "$(cat ~/.cache/adb-lazarus/address)" shell getprop ro.product.model
 
+### Acceso remoto
+
+La versión full llega a un teléfono en otro wifi sin VPN y sin abrir un puerto en su router. Mantiene una sesión SSH saliente hacia una máquina tuya que está siempre encendida, y tu computadora llega a adb a través de ella. El emparejamiento y el cifrado de adb van de punta a punta. Si la sesión se corta, la app sigue intentando, y mantiene despierto el teléfono durante los primeros intentos.
+
+Está apagado hasta que lo enciendes, y [los pasos](https://github.com/nebulosa/android-adb-lazarus#remote-access) están en el repo.
+
 ### Medido
 
 En un teléfono (Honor JDY-LX3, Android 16, MagicOS 10), con el script en WSL2 y adb en un contenedor de docker, y con la app compilada antes de recibir su nombre público:
 
-- Depuración inalámbrica apagada a mano: encendida de nuevo a los 4 min 42 s, la alarma de 5 minutos.
 - Reinicio: los dos ajustes escritos 3 min 28 s después de la orden de reinicio, en cuanto el teléfono estuvo arriba.
 - Teléfono en una dirección que el script no conocía, con el puerto 5555 abierto: enlace de vuelta en 17 s.
 - Lo mismo, con el puerto 5555 inservible (el estado tras un reinicio): reconocido por su MAC, barrido, enlace de vuelta en 11 s.
 
 ### Seguridad
 
-Esto es para un teléfono de desarrollo en una red de confianza. La depuración inalámbrica queda encendida y el puerto 5555 queda abierto a la red local; adb sigue pidiendo una llave emparejada, así que el teléfono es tan seguro como las computadoras que tienen esa llave y la red que comparten. `WRITE_SECURE_SETTINGS` deja que una app cambie cualquier ajuste protegido; esta escribe esos dos.
+Esto es para un teléfono de desarrollo en una red de confianza. La depuración inalámbrica queda encendida y el puerto 5555 queda abierto a la red local; adb sigue pidiendo una llave emparejada, así que el teléfono es tan seguro como las computadoras que tienen esa llave y la red que comparten. `WRITE_SECURE_SETTINGS` deja que una app cambie cualquier ajuste protegido; esta escribe esos dos y, con el acceso remoto encendido, la caducidad de los emparejamientos.
 
-### Límites
+### Requisitos
 
 - Android 14 o más nuevo, y la red wifi aceptada una vez para la depuración inalámbrica («Permitir siempre en esta red»). En una red nueva alguien todavía tiene que tocar ese diálogo.
-- Android revoca las autorizaciones de adb a los 7 días, a menos que esté activa la opción de desarrollador «Inhabilitar tiempo de espera de autorización de adb». Si el emparejamiento se pierde de todos modos, alguien tiene que emparejar otra vez con el código de 6 dígitos.
-- El script busca en su propio /24 y en el /24 de la última dirección del teléfono. Un teléfono en otro router o en datos móviles no se alcanza.
-- Probado en un solo teléfono, con MagicOS. Otros fabricantes probablemente necesitan otras exenciones de batería.
+- Android revoca las autorizaciones de adb a los 7 días, a menos que esté activa la opción de desarrollador «Inhabilitar tiempo de espera de autorización de adb»; con el acceso remoto encendido, la app la activa. Si el emparejamiento se pierde de todos modos, alguien tiene que emparejar otra vez con el código de 6 dígitos.
+- La computadora en el mismo /24 que el teléfono, para el script.
 
 Listo, happy hacking &#128523;

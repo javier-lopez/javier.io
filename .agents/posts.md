@@ -51,6 +51,23 @@ Spanish is Latin American and plain. Translate the meaning, not the English
 word: `watcher` became «el script», because «el vigía» sounded odd to him.
 Keep the technical terms people actually say (apk, script, keepalive).
 
+## Reader
+
+The blog is read by technical people. From the drafts of 2026-12-25 he cut:
+
+- Warnings for the general public («if somebody else asked you to install
+  this, don't»).
+- The complaint that opens a post, down to one paragraph, with no list of other
+  apps, their names or their prices.
+- The line about the license and a last link to a repo already linked above.
+- The «Update, <date>» paragraph on a post brought up to date: the text is
+  corrected in place.
+- The section of limits of a tool. What the reader must have goes under
+  «Requirements»; a limit left out is not claimed as working either.
+
+The title is the project's name and a few plain words: «android-sms-by-mail,
+forward sms».
+
 ## Length
 
 The post is not the README. He cut a list that restated the problem and had the
