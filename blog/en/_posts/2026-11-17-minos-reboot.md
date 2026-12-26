@@ -20,6 +20,15 @@ Minos now installs on the three Ubuntu LTS releases under standard support,
 22.04, 24.04 and 26.04, from one packaging, with the same i3 desktop and the
 same vi-everywhere habits as before.
 
+### Videos
+
+The best of minos, in one short film:
+
+<video controls playsinline preload="none" poster="https://minos.io/videos/resumen-cinco-respuestas-h.jpg" style="width: 100%"><source src="https://minos.io/videos/resumen-cinco-respuestas-h.mp4" type="video/mp4"></video>
+
+The rest play on their own desk of [minos.io](http://minos.io/#tv), one film per
+window, like everything else there.
+
 ### Install
 
 On an existing Ubuntu LTS:
@@ -94,15 +103,6 @@ about what minos is stayed mine.
 [minos.io](http://minos.io) is new too: the page is a minos desktop. Five i3
 workspaces, each running the program i3 assigns to it, with the bar's status
 at the bottom; `1`-`5` change workspace, `f` maximizes, `Esc` comes back.
-
-### Videos
-
-The best of minos, in one short film:
-
-<video controls playsinline preload="none" poster="https://minos.io/videos/resumen-cinco-respuestas-h.jpg" style="width: 100%"><source src="https://minos.io/videos/resumen-cinco-respuestas-h.mp4" type="video/mp4"></video>
-
-The rest play on their own desk of [minos.io](http://minos.io/#tv), one film per
-window, like everything else there.
 
 ### Vagrant, VirtualBox and Packer
 
