@@ -23,19 +23,19 @@ mi interes por aprender mas sobre todos los temas.
 
 ### Every Boolean function, no matter how complex, can be expressed using three Boolean operators only: And, Or, and Not.
 
-**Paper: "Introduction to a general theory of elementary propositions" Autor: Emil L. 1921**
+**Paper: "Introduction to a general theory of elementary propositions" Autor: Emil L. Post Año: 1921**
 
-Emil demostró matemáticamente que si tienes un conjunto de operadores capaces de generar (1)negación y (2)conjunción/disyunción
+Post demostró matemáticamente que si tienes un conjunto de operadores capaces de generar (1)negación y (2)conjunción/disyunción
 se puede generar cualquier tabla de verdad posible, y con eso resolver cualquier problema logico. Por otra parte Claude Shannon
 vinculo esa matematica con la fisica, demostrando que los reles(interruptores) de esa epoca podian usarse como puertas booleanas.
 
-**Paper: "A Symbolic Analysis of Relay and Switching Circuits" Autor: Claude Shannon Año: 1938** La [IA Claude](https://claude.com/) de Antrophic se llama asi en su honor.
+**Paper: "A Symbolic Analysis of Relay and Switching Circuits" Autor: Claude Shannon Año: 1938** La [IA Claude](https://claude.com/) de Anthropic se llama asi en su honor.
 
 - **Not**: Se utiliza para controlar la salida, 0 y 1, sin esta compuerta, el estado nunca variaría.
 - **And**: Se usa en conjunto de Not para describir la logica de una regla simple
 - **Or**: Se usa para concatenar las reglas generadas por las dos compuertas anteriores
 
-| Entrada 1 | Entrada 2 | ¬Entrada 1 (NOT) | Entrada 1 ∧ Entrada 2(AND) | Entrada 1 ∨ Entrada 2 (OR) | ¬(Entrada 1∧Entrada 1) (NAND) |
+| Entrada 1 | Entrada 2 | ¬Entrada 1 (NOT) | Entrada 1 ∧ Entrada 2(AND) | Entrada 1 ∨ Entrada 2 (OR) | ¬(Entrada 1 ∧ Entrada 2) (NAND) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | V | V | F | V | V | F |
 | V | F | F | F | V | V |
