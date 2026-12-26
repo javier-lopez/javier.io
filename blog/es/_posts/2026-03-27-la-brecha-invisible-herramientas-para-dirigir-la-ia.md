@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "la brecha invisible: herramientas para dirigir la ia"
-description: "Llevo un mes construyendo tucastigo.com — una plataforma de chat en tiempo real con pagos crypto, contenido multimedia por niveles, moderación automática y perfiles swipe. ~96,000 líneas de código (18K..."
+description: "Llevo un mes construyendo tucastigo.com — una plataforma de chat en tiempo real con pagos crypto, contenido multimedia por niveles, moderación automática y perfiles swipe. ~101,000 líneas de código (18K..."
 image: /assets/img/brecha-invisible.png
 tags: [ai, tools]
 featured: true
@@ -15,7 +15,7 @@ related:
 
 ###### {{ page.date | date_to_string }}
 
-Llevo un mes construyendo [tucastigo.com](https://tucastigo.com) — una plataforma de chat en tiempo real con pagos crypto, contenido multimedia por niveles, moderación automática y perfiles swipe. ~96,000 líneas de código (18K Python backend + 23K TypeScript frontend + 48K tests + 12K tipos generados), 25 tablas en PostgreSQL, WebSocket bidireccional con 18 tipos de mensaje y presencia/persistencia, 143 endpoints REST, todo dockerizado y desplegado, con respaldos automaticos.
+Llevo un mes construyendo [tucastigo.com](https://tucastigo.com) — una plataforma de chat en tiempo real con pagos crypto, contenido multimedia por niveles, moderación automática y perfiles swipe. ~101,000 líneas de código (18K Python backend + 23K TypeScript frontend + 48K tests + 12K tipos generados), 25 tablas en PostgreSQL, WebSocket bidireccional con 18 tipos de mensaje y presencia/persistencia, 143 endpoints REST, todo dockerizado y desplegado, con respaldos automaticos.
 
 **[![terminal con listado de archivos y categorías tipo hacker, metáfora de las herramientas para dirigir a la IA](/assets/img/brecha-invisible.png)](/assets/img/brecha-invisible.png)**
 
@@ -195,7 +195,7 @@ RTK también analiza el historial de Claude Code para detectar oportunidades per
 
 ---
 
-### Reglas de agente: 33 errores que ya no se repiten
+### Reglas de agente: 31 errores que ya no se repiten
 
 El directorio `.agents/rules/` contiene 31 reglas que el agente debe leer antes de tocar código. Esto no es documentación — es un firewall cognitivo.
 
@@ -204,7 +204,7 @@ Cada regla existe porque el agente cometió ese error al menos una vez:
 1. Implementar sin escribir tests primero (TDD es obligatorio)
 2. Crear un segundo archivo de migración (solo uno hasta producción)
 3. Usar `docker compose` directo (siempre `./scripts/run.sh dev`)
-4. ...y 29 más
+4. ...y 28 más
 
 Sin estas reglas, cada nueva sesión puede reintroducir bugs que ya se corrigieron. Con ellas, el agente llega con el conocimiento acumulado de todas las sesiones anteriores, consultando el checklist que mapea cada tipo de cambio a las reglas relevantes.
 
@@ -278,7 +278,7 @@ En la práctica se refuerzan mutuamente: GSD estructura el trabajo en fases con 
 
 ### El entorno de trabajo: Claude Max + VSCode + remote-control
 
-Todo esto corre sobre Claude Max ($200/mes) — el plan que da acceso ilimitado a Opus 4.6, el modelo más capaz de Anthropic. Con un mes de uso intensivo, el consumo de la sesión de 5 horas ronda el 28% y el semanal apenas el 9%. El costo es fijo y predecible, a diferencia del modelo por API donde cada token cuenta.
+Todo esto corre sobre Claude Max ($200/mes) — el plan con límites de uso altos para Opus 4.6, el modelo más capaz de Anthropic. Con un mes de uso intensivo, el consumo de la sesión de 5 horas ronda el 28% y el semanal apenas el 9%. El costo es fijo y predecible, a diferencia del modelo por API donde cada token cuenta.
 
 GSD está configurado en modo calidad máxima: todo excepto la verificación final se ejecuta con Opus 4.6. Los subagentes de research, planning y ejecución usan el modelo completo. Solo el verifier usa un modelo más liviano porque su trabajo es mecánico — correr tests y comparar resultados.
 
@@ -334,8 +334,9 @@ Nunca ha sido un mejor momento para aprender a programar. Pero ahora también ne
 
 ### Referencias
 
-- Spolsky, J. (2002). *The Law of Leaky Abstractions*. Joel on Software.
-- Feldman, S., et al. (2023). *The Impact of AI Code Generation on Software Maintainability*: la facilidad de generar código aumenta el volumen sin aumentar la cohesión.
-- Fowler, M. (2023). *Accidental Complexity in the Age of AI Codegen*.
+- Spolsky, J. (2002). [*The Law of Leaky Abstractions*](https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/). Joel on Software.
+- GitClear (2025). *AI Copilot Code Quality* ([resumen en DevClass](https://www.devclass.com/ai-ml/2025/02/20/ai-is-eroding-code-quality-states-new-in-depth-report/1626250)): en 211 millones de líneas analizadas, sube el código duplicado y baja la refactorización.
+- Borg, M., et al. (2025). [*Echoes of AI*](https://arxiv.org/abs/2507.00788): el contrapunto, un experimento controlado con 151 participantes que no encontró diferencias significativas al evolucionar código hecho con IA.
+- Brooks, F. (1986). [*No Silver Bullet: Essence and Accident in Software Engineering*](https://worrydream.com/refs/Brooks_1986_-_No_Silver_Bullet.pdf): el origen de la distinción entre complejidad esencial y accidental.
 
 Radar encendido &#128225;
